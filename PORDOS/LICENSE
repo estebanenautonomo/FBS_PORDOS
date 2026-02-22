@@ -1,0 +1,8 @@
+
+---
+
+### **Notas Adicionales**
+- **Integración con Google Sheets:** Si deseas mantener la integración con Google Sheets, asegúrate de configurar las credenciales de la API de Google y actualizar el script `workflow.py` para leer/escribir directamente en la hoja de cálculo.
+- **Documentación Adicional:** Si necesitas más detalles sobre la implementación, revisa los comentarios en el código fuente o los archivos de prueba.
+
+Este `README.md` proporciona una guía clara para cualquier persona que quiera entender, ejecutar o contribuir a tu proyecto. ¿Necesitas ajustar algo o añadir más detalles?
