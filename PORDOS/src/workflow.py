@@ -1,6 +1,13 @@
 # /scripts/workflow.py
 import pandas as pd
 
+import os
+
+ruta_parametros = os.path.abspath("../data/parametros.csv")
+print(f"Ruta absoluta: {ruta_parametros}")
+print(f"¿Existe el archivo? {os.path.exists(ruta_parametros)}")
+
+
 def simular_workflow(x, alphas, alpha_min, N):
     """
     Simula el workflow de módulos concatenados.
