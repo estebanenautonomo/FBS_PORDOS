@@ -65,3 +65,44 @@ if __name__ == "__main__":
 
     # Guardar resultados
     df_resultados.to_csv("../data/resultados.csv", index=False)
+
+
+
+
+# import gspread
+# from oauth2client.service_account import ServiceAccountCredentials
+# Code propuesto por Antigravity
+# Autenticación
+# scope = [
+#     "https://www.googleapis.com/auth/spreadsheets",
+#     "https://www.googleapis.com/auth/drive"
+# ]
+# creds = ServiceAccountCredentials.from_json_keyfile_name(
+#     "../data/credentials.json", scope
+# )
+# client = gspread.authorize(creds)
+
+# # Abrir spreadsheet y hoja
+# spreadsheet = client.open("PORDOS")
+# sheet = spreadsheet.worksheet("Resultados")
+
+# # Convertir DataFrame a valores de lista
+# values = df_resultados.values.tolist()
+
+# # Escribir en Google Sheets
+# sheet.update('A2', values)
+
+import gspread
+from oauth2client.service_account import ServiceAccountCredentials
+
+def conectar_google_sheets():
+    scope = ["https://spreadsheets.google.com/feeds", "https://www.googleapis.com/auth/drive"]
+    creds = ServiceAccountCredentials.from_json_keyfile_name("credentials.json", scope)
+    client = gspread.authorize(creds)
+    return client.open("Nombre de tu Hoja de Cálculo").sheet1
+
+def actualizar_google_sheets(df):
+    sheet = conectar_google_sheets()
+    sheet.clear()
+    sheet.update([df.columns.values.tolist()] + df.values.tolist())
+
