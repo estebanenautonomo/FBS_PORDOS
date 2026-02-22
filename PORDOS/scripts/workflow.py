@@ -1,0 +1,67 @@
+# /scripts/workflow.py
+import pandas as pd
+
+def simular_workflow(x, alphas, alpha_min, N):
+    """
+    Simula el workflow de módulos concatenados.
+
+    Args:
+        x (float): Valor inicial.
+        alphas (list): Lista de factores α.
+        alpha_min (float): Umbral mínimo para α.
+        N (int): Máximo de módulos.
+
+    Returns:
+        pd.DataFrame: DataFrame con los resultados de cada iteración.
+        float: Beneficio neto (z).
+    """
+    resultados = []
+    y = x
+    z = 0
+    modulos_usados = 0
+
+    for i, alpha in enumerate(alphas[:N]):
+        y *= alpha
+        es_ganador = alpha > alpha_min and y > 0
+        estado = "Ganador" if es_ganador else "Perdedor"
+
+        resultados.append({
+            "Iteración": i + 1,
+            "Valor Inicial": x,
+            "α": alpha,
+            "Valor Actual": y,
+            "Estado": estado,
+            "Beneficio": None,
+            "Módulos Usados": None
+        })
+
+        if not es_ganador:
+            z = y - x
+            modulos_usados = i + 1
+            resultados[-1]["Beneficio"] = z
+            resultados[-1]["Módulos Usados"] = modulos_usados
+            break
+
+    else:
+        z = y - x
+        modulos_usados = N
+        resultados[-1]["Beneficio"] = z
+        resultados[-1]["Módulos Usados"] = modulos_usados
+
+    return pd.DataFrame(resultados), z
+
+# Ejemplo de uso:
+if __name__ == "__main__":
+    # Cargar parámetros desde CSV
+    parametros = pd.read_csv("../data/parametros.csv")
+    x = parametros.loc[0, "Valor Inicial"]
+    alpha_min = parametros.loc[0, "α_min"]
+    N = int(parametros.loc[0, "N"])
+    alphas = parametros["α"].dropna().tolist()
+
+    # Ejecutar simulación
+    df_resultados, z = simular_workflow(x, alphas, alpha_min, N)
+    print(f"Beneficio neto (z): {z:.2f}")
+
+    # Guardar resultados
+    df_resultados.to_csv("../data/resultados.csv", index=False)
