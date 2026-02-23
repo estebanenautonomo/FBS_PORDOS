@@ -1,7 +1,12 @@
-# /scripts/workflow.py
+# PORDOS/scripts/workflow.py
 import pandas as pd
 import os
-from src.modelos import ParametrosWorkflow, ResultadoWorkflow
+import sys
+
+# Añadir el directorio raíz del proyecto al sys.path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from src.modelos import ParametrosWorkflow
 from src.workflow import simular_workflow
 
 def cargar_parametros(ruta_csv):
@@ -23,16 +28,18 @@ def cargar_parametros(ruta_csv):
         return None
 
 if __name__ == "__main__":
-    ruta_csv = "../data/parametros.csv"
+    # La ruta ahora es relativa al script
+    ruta_csv = os.path.join(os.path.dirname(__file__), '..', 'data', 'parametros.csv')
     parametros = cargar_parametros(ruta_csv)
 
     if parametros:
         resultado = simular_workflow(parametros)
         print(f"Beneficio neto (z): {resultado.beneficio_neto:.2f}")
 
-        # Guardar resultados
-        df_resultados = pd.DataFrame([iter.model_dump() for iter in resultado.iteraciones])
-        df_resultados.to_csv("../data/resultados.csv", index=False)
-        print("Resultados guardados en resultados.csv")
+        # Guardar resultados en el mismo directorio de datos
+        ruta_resultados = os.path.join(os.path.dirname(__file__), '..', 'data', 'resultados.csv')
+        df_resultados = pd.DataFrame([iter.dict() for iter in resultado.iteraciones])
+        df_resultados.to_csv(ruta_resultados, index=False)
+        print(f"Resultados guardados en {ruta_resultados}")
     else:
         print("No se pudieron cargar los parámetros.")
