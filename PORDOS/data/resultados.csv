@@ -1,0 +1,4 @@
+i,x,alpha,y,decision,beneficio
+1,10000.0,1.2,12000.0,continuar,2000.0
+2,12000.0,1.3,15600.0,continuar,3600.0
+3,15600.0,0.9,14040.0,detener,-1560.0

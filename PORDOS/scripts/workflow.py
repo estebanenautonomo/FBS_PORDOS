@@ -38,7 +38,7 @@ if __name__ == "__main__":
 
         # Guardar resultados en el mismo directorio de datos
         ruta_resultados = os.path.join(os.path.dirname(__file__), '..', 'data', 'resultados.csv')
-        df_resultados = pd.DataFrame([iter.dict() for iter in resultado.iteraciones])
+        df_resultados = pd.DataFrame([iter.model_dump() for iter in resultado.iteraciones])
         df_resultados.to_csv(ruta_resultados, index=False)
         print(f"Resultados guardados en {ruta_resultados}")
     else:
