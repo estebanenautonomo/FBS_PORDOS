@@ -1,7 +1,4 @@
-# PORDOS/src/workflow.py
-import pandas as pd
-from typing import Tuple, List
-from .modelos import ParametrosWorkflow, ResultadoIteracion, ResultadoWorkflow
+from .modelos import ParametrosWorkflow, Iteracion, ResultadoWorkflow
 
 def simular_workflow(parametros: ParametrosWorkflow) -> ResultadoWorkflow:
     """
@@ -13,45 +10,32 @@ def simular_workflow(parametros: ParametrosWorkflow) -> ResultadoWorkflow:
     Returns:
         ResultadoWorkflow: Resultado validado con Pydantic.
     """
-    x = parametros.x
-    alpha_min = parametros.alpha_min
-    N = parametros.N
-    alphas = parametros.alphas
-
-    resultados = []
-    y = x
-    z = 0
-    modulos_usados = 0
-
-    for i, alpha in enumerate(alphas[:N]):
+    x_inicial = parametros.x
+    y = x_inicial
+    iteraciones = []
+    
+    for i, alpha in enumerate(parametros.alphas[:parametros.N]):
+        y_anterior = y
         y *= alpha
-        es_ganador = alpha > alpha_min and y > 0
-        estado = "Ganador" if es_ganador else "Perdedor"
+        decision = "continuar" if alpha > parametros.alpha_min else "detener"
+        beneficio = y - y_anterior
 
-        iteracion = ResultadoIteracion(
-            iteracion=i + 1,
-            valor_inicial=x,
+        iteracion = Iteracion(
+            i=i + 1,
+            x=y_anterior,
             alpha=alpha,
-            valor_actual=y,
-            estado=estado,
-            beneficio=None,
-            modulos_usados=None
+            y=y,
+            decision=decision,
+            beneficio=beneficio
         )
-        resultados.append(iteracion)
+        iteraciones.append(iteracion)
 
-        if not es_ganador:
-            z = y - x
-            modulos_usados = i + 1
-            resultados[-1].beneficio = z
-            resultados[-1].modulos_usados = modulos_usados
+        if decision == "detener":
             break
-    else:
-        z = y - x
-        modulos_usados = N
-        resultados[-1].beneficio = z
-        resultados[-1].modulos_usados = modulos_usados
+
+    beneficio_neto = y - x_inicial
 
     return ResultadoWorkflow(
-        iteraciones=resultados,
-        beneficio_neto=z
+        beneficio_neto=beneficio_neto,
+        iteraciones=iteraciones
     )

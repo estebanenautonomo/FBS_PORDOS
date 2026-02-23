@@ -1,36 +1,23 @@
-from pydantic import BaseModel, validator, conlist
-from typing import List, Optional
+from pydantic import BaseModel, Field
+from typing import List, Annotated
 
 class ParametrosWorkflow(BaseModel):
-    """Modelo para validar los parámetros de entrada."""
+    """Parámetros de entrada para el workflow."""
+    x: float = Field(..., gt=0, description="Valor inicial de x")
+    alpha_min: float = Field(..., ge=0, le=1, description="Valor mínimo de α aceptable")
+    N: int = Field(..., gt=0, description="Número de iteraciones")
+    alphas: Annotated[List[float], Field(min_length=1)]  # Lista de α con al menos 1 elemento
+
+class Iteracion(BaseModel):
+    """Resultados de una iteración del workflow."""
+    i: int
     x: float
-    alpha_min: float
-    N: int
-    alphas: conlist(float, min_items=1)  # Lista de α con al menos 1 elemento
-
-    @validator("N")
-    def validar_N(cls, v):
-        if v <= 0:
-            raise ValueError("N debe ser mayor que 0")
-        return v
-
-    @validator("alpha_min")
-    def validar_alpha_min(cls, v):
-        if v <= 0:
-            raise ValueError("alpha_min debe ser mayor que 0")
-        return v
-
-class ResultadoIteracion(BaseModel):
-    """Modelo para validar los resultados de cada iteración."""
-    iteracion: int
-    valor_inicial: float
     alpha: float
-    valor_actual: float
-    estado: str
-    beneficio: Optional[float]
-    modulos_usados: Optional[int]
+    y: float
+    decision: str
+    beneficio: float
 
 class ResultadoWorkflow(BaseModel):
-    """Modelo para validar el resultado final del workflow."""
-    iteraciones: List[ResultadoIteracion]
+    """Resultados finales del workflow."""
     beneficio_neto: float
+    iteraciones: list[Iteracion]
